@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["mcp__Dhan__trading_agent_tool", "mcp__Dhan__login", "mcp__Dhan__complete_login"]
+  }
+}
