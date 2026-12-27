@@ -1,0 +1,14 @@
+{
+  "capital": 1000000,
+  "first_session_after": "2026-12-24",
+  "default": "S0616-L1",
+  "limits": {"max_order": 0.04, "sector_cap": 0.40, "daily_move_alarm": 0.12},
+  "portfolios": [
+    {"id": "S0616-L1", "role": "default", "label": "S0616 (default)", "created": "2026-12-24", "why": "Smallest falls in all five backtest windows",
+     "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "daily", "trigger": 0.20, "pause": 63, "vol_size": true, "veto": false}},
+    {"id": "S0818-L1", "role": "comparison", "label": "S0818 (comparison)", "created": "2026-12-24", "why": "Higher backtest return, larger falls",
+     "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "monthly", "trigger": 0.15, "pause": 63, "vol_size": false, "veto": false}},
+    {"id": "S0616-V1", "role": "challenger", "label": "S0616 + company checks", "created": "2026-12-24", "why": "Does rejecting weak companies reduce losses?",
+     "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "daily", "trigger": 0.20, "pause": 63, "vol_size": true, "veto": true}}
+  ]
+}

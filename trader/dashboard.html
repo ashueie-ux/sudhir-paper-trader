@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Paper trading dashboard</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--text:#191919;--muted:#666;--line:#e3e3e0;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--good:#006c10;--bad:#b32626}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--text:#efefef;--muted:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--good:#3fc455;--bad:#f08080}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:36px 0 10px}
+p{margin:6px 0}.muted{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.tile .name{display:flex;align-items:center;gap:8px;font-weight:600}
+.key{width:16px;height:3px;border-radius:2px;flex:none}
+.big{font-size:28px;font-weight:650;margin:6px 0 2px}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:10px 0 0}dt{color:var(--muted)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-left:4px solid var(--bad);margin-top:16px}.alert ul{margin:4px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.up{color:var(--good)}.down{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px;font-size:13px}.legend span{display:flex;align-items:center;gap:6px}
+#chart{position:relative}#chart svg{display:block;width:100%;height:300px;touch-action:pan-y}
+#tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0002;display:none;white-space:nowrap}
+#tip div{display:flex;align-items:center;gap:8px}#tip b{min-width:52px;text-align:right}
+select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.row h2{margin-bottom:0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Paper trading dashboard</h1>
+<p class="muted" id="asof"></p>
+<div id="alerts"></div>
+<div class="tiles" id="tiles"></div>
+<h2>Growth of ₹100</h2>
+<div class="card"><div class="legend" id="legend"></div><div id="chart"></div><details><summary>Show as a table</summary><div class="scroll" id="curve"></div></details></div>
+<h2 id="planh">Next orders</h2>
+<div class="card scroll" id="plan"></div>
+<div class="row"><h2>Holdings</h2><select id="pick" aria-label="Portfolio"></select></div>
+<div class="card scroll" id="hold" style="margin-top:10px"></div>
+<h2>Recent trades</h2><div class="card scroll" id="trades"></div>
+<h2>Signals not taken</h2><div class="card scroll" id="skips"></div>
+<h2>Improvement tests</h2>
+<p class="muted">New rules run as separate paper portfolios. None replaces the default without the owner's approval.</p>
+<div class="card scroll" id="tests"></div>
+<p class="muted" style="margin-top:36px">Simulated trades with virtual money. No real orders are placed. This is not investment advice.</p>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const inr = x => (x < 0 ? "-" : "") + "₹" + Math.abs(Math.round(x)).toLocaleString("en-IN");
+const num = x => Number(x).toLocaleString("en-IN", {maximumFractionDigits: 2});
+const pct = x => x == null ? "–" : (x > 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+const day = s => s ? new Date(s + "T00:00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "–";
+const tone = x => x > 0.0005 ? "up" : x < -0.0005 ? "down" : "";
+// columns: [heading, value(row), numeric?, class(row)?]
+function table(target, cols, rows, empty) {
+  target.replaceChildren();
+  if (!rows.length) { target.append(el("p", empty, "muted")); return; }
+  const t = el("table"), h = el("tr");
+  cols.forEach(c => h.append(el("th", c[0], c[2] ? "n" : "")));
+  t.append(h);
+  rows.forEach(r => { const tr = el("tr"); cols.forEach(c => tr.append(el("td", c[1](r), (c[2] ? "n " : "") + (c[3] ? c[3](r) : "")))); t.append(tr); });
+  target.append(t);
+}
+const P = D.portfolios, live = P.filter(p => !p.retired), color = {};
+P.forEach((p, i) => color[p.id] = `var(--s${i % 6 + 1})`);
+$("asof").textContent = `Prices to ${day(D.as_of)}. Started ${day(live[0] && live[0].start)} with ${live[0] ? inr(live[0].capital) : ""} of virtual money in each portfolio.`;
+const notes = [...D.alerts.alerts];
+if (notes.length) { const c = el("div", null, "card alert"), u = el("ul"); c.append(el("strong", "Needs attention")); notes.forEach(n => u.append(el("li", n))); c.append(u); $("alerts").append(c); }
+live.forEach(p => {
+  const c = el("div", null, "card tile"), n = el("div", null, "name"), k = el("span", null, "key"); k.style.background = color[p.id];
+  n.append(k, el("span", p.label)); c.append(n, el("div", inr(p.equity), "big"), el("div", pct(p.return) + " since start", tone(p.return)));
+  const dl = el("dl");
+  [["Nifty 500, same period", pct(p.nifty)], ["Worst fall", (p.max_fall * 100).toFixed(1) + "%"], ["Stocks held", p.holdings.length], ["Cash", inr(p.cash)],
+   ["Completed trades", p.sales], ["Winning trades", p.win_rate == null ? "–" : (p.win_rate * 100).toFixed(0) + "%"]].forEach(([a, b]) => dl.append(el("dt", a), el("dd", b)));
+  if (p.paused) dl.append(el("dt", "Buying paused for"), el("dd", p.paused + " sessions"));
+  c.append(dl); $("tiles").append(c);
+});
+// chart
+const series = [...live.map(p => ({name: p.label, color: color[p.id], v: [p.start === D.start ? 100 : null, ...p.curve]})),
+                {name: "Nifty 500", color: "var(--muted)", dash: "6 4", v: [100, ...(D.benchmark || [])]}];
+const X = [D.start, ...D.dates];
+series.forEach(s => { const a = el("span"), k = el("i", null, "key"); k.style.background = s.dash ? `repeating-linear-gradient(90deg,${s.color} 0 5px,transparent 5px 8px)` : s.color; a.append(k, el("span", s.name)); $("legend").append(a); });
+function draw() {
+  const box = $("chart"); box.replaceChildren();
+  if (X.length < 2) { box.append(el("p", "The chart starts after the first trading session.", "muted")); return; }
+  const W = Math.max(box.clientWidth, 280), H = 300, L = 44, R = 12, T = 10, B = 26, ns = "http://www.w3.org/2000/svg";
+  const all = series.flatMap(s => s.v).filter(v => v != null); let lo = Math.min(...all), hi = Math.max(...all);
+  const raw = Math.max(hi - lo, 1) / 4, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(m => m * mag).find(m => m >= raw);
+  lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; if (hi === lo) hi += st;
+  const x = i => L + i * (W - L - R) / (X.length - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Growth of 100 rupees in each paper portfolio and the Nifty 500");
+  const add = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  for (let v = lo; v <= hi + st / 1e6; v += st) { add("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)"}); add("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)"}, +v.toFixed(st < 1 ? 1 : 0)); }
+  const n = Math.min(X.length - 1, W < 500 ? 2 : 5), short = s => new Date(s + "T00:00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+  for (let k = 0; k <= n; k++) { const i = Math.round(k * (X.length - 1) / n); add("text", {x: x(i), y: H - 6, "text-anchor": k === 0 ? "start" : k === n ? "end" : "middle", "font-size": 12, fill: "var(--muted)"}, short(X[i])); }
+  [...series].reverse().forEach(s => { let d = "", up = true; s.v.forEach((v, i) => { if (v == null) { up = true; return; } d += (up ? "M" : "L") + x(i).toFixed(1) + " " + y(v).toFixed(1); up = false; });
+    add("path", {d, fill: "none", stroke: s.color, "stroke-width": s.dash ? 1.5 : 2, "stroke-linejoin": "round", "stroke-linecap": "round", ...(s.dash ? {"stroke-dasharray": s.dash} : {})}); });
+  const hair = add("line", {y1: T, y2: H - B, stroke: "var(--muted)", visibility: "hidden"}), tip = el("div"); tip.id = "tip"; box.append(svg, tip);
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(X.length - 1, Math.round(((e.clientX - r.left) * W / r.width - L) / (W - L - R) * (X.length - 1))));
+    hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("visibility", "visible"); tip.replaceChildren(el("div", day(X[i]), "muted"));
+    series.forEach(s => { if (s.v[i] == null) return; const q = el("div"), k = el("span", null, "key"); k.style.background = s.color; q.append(k, el("b", s.v[i].toFixed(1)), el("span", s.name, "muted")); tip.append(q); });
+    tip.style.display = "block"; const px = x(i) * r.width / W; tip.style.left = (px > r.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px"; tip.style.top = "12px"; };
+  svg.onpointerleave = () => { hair.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+}
+draw(); addEventListener("resize", draw);
+table($("curve"), [["Date", r => day(r.d)], ...series.map((s, k) => [s.name, r => s.v[r.i] == null ? "–" : s.v[r.i].toFixed(1), 1])], X.map((d, i) => ({d, i})).reverse(), "No sessions yet.");
+// plan, merged across portfolios
+const orders = {};
+Object.entries((D.plan || {}).portfolios || {}).forEach(([id, v]) => [["Sell", v.sell], ["Buy", v.buy]].forEach(([side, list]) => list.forEach(o => { const k = side + o.symbol; (orders[k] = orders[k] || {side, ...o, ids: []}).ids.push(id); })));
+$("planh").textContent = `Orders planned for ${day((D.plan || {}).for)}`;
+table($("plan"), [["", r => r.side], ["Stock", r => r.symbol], ["Last close", r => num(r.close), 1], ["Why", r => r.reason || "Strong sector: " + r.sector], ["Portfolios", r => r.ids.join(", ")]], Object.values(orders), "No orders planned.");
+live.forEach(p => { const o = el("option", p.label); o.value = p.id; $("pick").append(o); });
+const holdings = () => table($("hold"), [["Stock", r => r.symbol], ["Sector", r => r.sector], ["Bought", r => day(r.entry_date)], ["Shares", r => num(r.qty), 1], ["Price paid", r => num(r.entry), 1], ["Last close", r => num(r.last), 1],
+  ["Value", r => inr(r.value), 1], ["Gain", r => pct(r.gain), 1, r => tone(r.gain)], ["Above stop", r => r.sell_next ? "Selling next" : pct(r.stop_gap), 1]], (P.find(p => p.id === $("pick").value) || {holdings: []}).holdings, "Nothing held yet.");
+$("pick").onchange = holdings; holdings();
+table($("trades"), [["Date", r => day(r.date)], ["", r => r.side === "BUY" ? "Buy" : "Sell"], ["Stock", r => r.symbol], ["Shares", r => num(r.qty), 1], ["Price", r => num(r.price), 1], ["Result", r => r.side === "SELL" ? pct(r.pnl_pct) : "", 1, r => tone(r.pnl_pct)], ["Why", r => r.reason], ["Portfolio", r => r.portfolio]], D.trades, "No trades yet.");
+table($("skips"), [["Date", r => day(r.date)], ["Stock", r => r.symbol], ["Why", r => r.reason], ["Portfolio", r => r.portfolio]], D.skips, "None yet.");
+table($("tests"), [["Version", r => r.label], ["Question", r => r.why], ["Started", r => day(r.start)], ["Sessions", r => r.sessions, 1], ["Return", r => pct(r.return), 1], ["Worst fall", r => (r.max_fall * 100).toFixed(1) + "%", 1],
+  ["Status", r => r.retired ? "Retired " + day(r.retired) : r.ready ? "Passed, awaiting approval" : "Testing"]], P.filter(p => p.role !== "default"), "None yet.");
+</script>
+</body>
+</html>

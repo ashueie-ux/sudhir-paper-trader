@@ -1,0 +1,26 @@
+{
+ "id": "S0818-L1",
+ "params": {
+  "max_positions": 40,
+  "near_high": 0.9,
+  "review": 126,
+  "trail": 0.15,
+  "cadence": "monthly",
+  "trigger": 0.15,
+  "pause": 63,
+  "vol_size": false,
+  "veto": false
+ },
+ "capital": 1000000,
+ "cash": 1000000.0,
+ "equity": 1000000.0,
+ "local_peak": 1000000.0,
+ "peak": 1000000.0,
+ "max_drawdown": 0.0,
+ "pause_left": 0,
+ "last_date": null,
+ "positions": {},
+ "start": "2026-12-24",
+ "applied": [],
+ "start_index": 23664.05
+}

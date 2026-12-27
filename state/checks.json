@@ -1,0 +1,34 @@
+{
+ "BELRISE": {
+  "date": "2026-12-27",
+  "rejected": [
+   "return on equity below 8%"
+  ]
+ },
+ "EXIDEIND": {
+  "date": "2026-12-27",
+  "rejected": [
+   "return on equity below 8%"
+  ]
+ },
+ "FORTIS": {
+  "date": "2026-12-27",
+  "rejected": []
+ },
+ "LUMAXTECH": {
+  "date": "2026-12-27",
+  "rejected": []
+ },
+ "LUPIN": {
+  "date": "2026-12-27",
+  "rejected": []
+ },
+ "SANSERA": {
+  "date": "2026-12-27",
+  "rejected": []
+ },
+ "UNOMINDA": {
+  "date": "2026-12-27",
+  "rejected": []
+ }
+}
