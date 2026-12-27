@@ -156,7 +156,7 @@ def close():
         if todo and todo[0] == 0:
             raise D.DataError("Price history starts after the last processed session")
         if "start_index" not in s:
-            s["start_index"] = float(p.index[days.index(first)])
+            s["start_index"] = float(p.index[max(t for t, d in enumerate(days) if d <= first)])
         for t in todo:
             d = days[t]
             bars = {p.syms[j]: tuple(float(x[t, j]) for x in (p.raw_open, p.raw_high, p.raw_low, p.raw_close)) for j in np.flatnonzero(p.traded[t])}
