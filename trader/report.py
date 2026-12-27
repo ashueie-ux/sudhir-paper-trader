@@ -4,7 +4,7 @@ from html import escape
 
 import pandas as pd
 
-from . import data as D, review
+from . import data as D, records, review
 
 ROOT = D.ROOT
 STATE, OUT, DOCS = ROOT / "state", ROOT / "out", ROOT / "docs"
@@ -39,8 +39,31 @@ def pct(x, sign=True):
 
 
 def stop_gap(s, x):
-    """How far the last close is above the level that triggers the trailing stop."""
-    return x["last"] / (x["peak"] * (1 - s["params"]["trail"])) - 1
+    """How far the last close is above the level that triggers the trailing stop. None for rules without one."""
+    level = records.stop_level(s, x)
+    return None if level is None else x["last"] / level - 1
+
+
+def sectors(s):
+    out = {}
+    for x in s["positions"].values():
+        out[x["sector"]] = out.get(x["sector"], 0) + x["qty"] * x["last"]
+    return [{"sector": k, "value": round(v), "share": v / s["equity"]} for k, v in sorted(out.items(), key=lambda i: -i[1])]
+
+
+def warnings(s, label, sector_cap):
+    """Limits that are close but have not been hit."""
+    out, trigger = [], s["params"]["trigger"]
+    if s["pause_left"]:
+        return [f"{label}: buying is paused for {s['pause_left']} more sessions."]
+    fall = 1 - s["equity"] / s["local_peak"]
+    if trigger and fall >= 0.75 * trigger:
+        out.append(f"{label}: down {fall:.1%} from its peak. It sells everything at {trigger:.0%}.")
+    out += [f"{label}: {x['sector']} is {x['share']:.0%} of the portfolio. New buys stop at {sector_cap:.0%}." for x in sectors(s) if x["share"] >= 0.9 * sector_cap]
+    near = sorted(k for k, x in s["positions"].items() if s["params"]["trail"] and not x["stop"] and not x["sector_due"] and stop_gap(s, x) < 0.02)
+    if near:
+        out.append(f"{label}: at or within 2% of a trailing stop: {', '.join(near)}.")
+    return out
 
 
 def gather():
@@ -49,7 +72,7 @@ def gather():
     eq = _csv("equity.csv", ["date", "portfolio", "equity", "nifty500"])
     tr = _csv("trades.csv", ["date", "portfolio", "side", "symbol", "qty", "price", "value", "reason", "pnl", "pnl_pct"])
     sk = _csv("skips.csv", ["date", "portfolio", "symbol", "reason"])
-    out = {"plan": _json("plan.json", {}), "alerts": _json("alerts.json", {"alerts": []}), "portfolios": []}
+    out = {"plan": _json("plan.json", {}), "alerts": _json("alerts.json", {"alerts": []}), "portfolios": [], "warnings": []}
     out["as_of"] = out["plan"].get("as_of")
     dates = sorted(eq.date.unique())
     out["dates"] = dates
@@ -60,13 +83,17 @@ def gather():
             continue
         mine = eq[eq.portfolio == p["id"]].set_index("date").equity
         hold = [{"symbol": k, "sector": x["sector"], "qty": x["qty"], "entry_date": x["entry_date"], "entry": round(x["entry"], 2), "last": round(x["last"], 2),
-                 "value": round(x["qty"] * x["last"]), "gain": x["qty"] * x["last"] / x["paid"] - 1, "stop_gap": stop_gap(s, x), "sell_next": x["stop"] or x["sector_due"]}
+                 "value": round(x["qty"] * x["last"]), "gain": x["qty"] * x["last"] / x["paid"] - 1, "stop_gap": stop_gap(s, x),
+                 "stop_level": None if records.stop_level(s, x) is None else round(records.stop_level(s, x), 2), "sell_next": x["stop"] or x["sector_due"]}
                 for k, x in s["positions"].items()]
         r = res.get(p["id"], {})
         first = mine.index[0] if len(mine) else None
+        if not p.get("retired"):
+            out["warnings"] += warnings(s, p["label"], cfg["limits"]["sector_cap"])
         out["portfolios"].append({
             "id": p["id"], "label": p["label"], "role": p["role"], "why": p["why"], "retired": p.get("retired"), "start": s["start"], "capital": s["capital"],
             "equity": s["equity"], "cash": s["cash"], "return": s["equity"] / s["capital"] - 1, "max_fall": s["max_drawdown"],
+            "fall_now": 1 - s["equity"] / s["peak"], "sectors": sectors(s),
             "nifty": float(bench.iloc[-1] / s["start_index"] - 1) if len(mine) and "start_index" in s else 0.0,
             "sales": r.get("sales", 0), "win_rate": r.get("win_rate"), "checks": r.get("checks"), "ready": r.get("ready_to_propose", False),
             "sessions": len(mine), "paused": s["pause_left"], "holdings": sorted(hold, key=lambda h: -h["value"]),
@@ -81,6 +108,11 @@ def gather():
     out["research"] = clean(pd.read_csv(log).iloc[::-1]) if log.exists() else []
     out["control"] = json.loads((ROOT / "config" / "control.json").read_text())
     return out
+
+
+def excel_report():
+    from . import excel  # openpyxl is only needed here, so a missing package cannot stop the ledger
+    return excel.build(gather())
 
 
 def dashboard():
@@ -105,7 +137,7 @@ def table(head, rows):
 
 def save_email(subject, parts):
     OUT.mkdir(exist_ok=True)
-    body = "".join(parts) + f'<p><a href="{URL}">Open the dashboard</a></p><p style="color:#666;font-size:12px">Paper trading only. No real orders are placed.</p>'
+    body = "".join(parts) + f'<p><a href="{URL}">Open the dashboard</a> | <a href="{URL}paper-trading.xlsx">Download the Excel report</a></p><p style="color:#666;font-size:12px">Paper trading only. No real orders are placed.</p>'
     (OUT / "email.json").write_text(json.dumps({"subject": subject, "html": f'<div style="font-family:Arial,sans-serif;color:#191919;max-width:680px">{body}</div>'}, ensure_ascii=False))
     print(f"EMAIL READY: out/email.json | {subject}")
 
@@ -146,7 +178,7 @@ def plan_parts(plan):
 def evening_email(trades, alerts):
     d = gather()
     parts, ns, nb = plan_parts(d["plan"])
-    near = sorted({h_["symbol"] for p in d["portfolios"] if not p["retired"] for h_ in p["holdings"] if not h_["sell_next"] and h_["stop_gap"] < 0.02})
+    near = sorted({h_["symbol"] for p in d["portfolios"] if not p["retired"] for h_ in p["holdings"] if not h_["sell_next"] and h_["stop_gap"] is not None and h_["stop_gap"] < 0.02})
     if not (trades or alerts or ns or nb):
         print("Quiet day: no trades, no orders, no alerts. No email.")
         return

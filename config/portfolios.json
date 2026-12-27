@@ -8,6 +8,8 @@
      "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "daily", "trigger": 0.20, "pause": 63, "vol_size": true, "veto": false}},
     {"id": "S0818-L1", "role": "comparison", "label": "S0818 (comparison)", "created": "2026-12-24", "why": "Higher backtest return, larger falls",
      "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "monthly", "trigger": 0.15, "pause": 63, "vol_size": false, "veto": false}},
+    {"id": "S0000-L1", "role": "baseline", "label": "S0000 (baseline)", "created": "2026-12-24", "why": "Do the stops and loss limits help? The same signals without them",
+     "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0, "cadence": "off", "trigger": 0, "pause": 0, "vol_size": false, "veto": false}},
     {"id": "S0616-V1", "role": "challenger", "label": "S0616 + company checks", "created": "2026-12-24", "why": "Does rejecting weak companies reduce losses?",
      "params": {"max_positions": 40, "near_high": 0.90, "review": 126, "trail": 0.15, "cadence": "daily", "trigger": 0.20, "pause": 63, "vol_size": true, "veto": true}}
   ]

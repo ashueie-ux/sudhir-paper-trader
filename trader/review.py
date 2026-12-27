@@ -94,7 +94,7 @@ def results():
              "default_return": float(base.iloc[-1] / base.iloc[0] - 1), "default_max_fall": fall(base)}
         r["checks"] = {f"at least {MIN_SESSIONS} sessions": r["sessions"] >= MIN_SESSIONS, f"at least {MIN_TRADES} completed trades": r["sales"] >= MIN_TRADES,
                        "smaller worst fall than the default": r["max_fall"] < r["default_max_fall"], "return at least as high": r["return"] >= r["default_return"]}
-        r["ready_to_propose"] = p["id"] != dflt and not p.get("retired") and all(r["checks"].values())
+        r["ready_to_propose"] = p["id"] != dflt and p["role"] != "baseline" and not p.get("retired") and all(r["checks"].values())
         out.append(r)
     return out
 

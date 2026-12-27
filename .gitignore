@@ -4,3 +4,4 @@ data/stocks.csv
 out/
 __pycache__/
 .pytest_cache/
+state/*.tmp

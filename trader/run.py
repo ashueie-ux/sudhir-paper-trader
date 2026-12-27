@@ -6,26 +6,25 @@
   python -m trader.run close            process every new session, then write the dashboard and the email
   python -m trader.run live F           compare today's Groww prices in JSON file F with the plan; write the morning email
   python -m trader.run weekly           write the weekly email
+  python -m trader.run records          rebuild the database, the Excel report and the dashboard from the ledger
   python -m trader.run review           print paper results and promotion checks
   python -m trader.run add-challenger ID --base ID --set key=value --why TEXT
   python -m trader.run retire ID --why TEXT
 """
-import argparse, csv, json, sys
+import argparse, json, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import checks, data as D, engine, report, review
+from . import checks, data as D, engine, records, report, review
+from .records import log
 from .signals import Signals, week_of
 
 ROOT = D.ROOT
 STATE, OUT = ROOT / "state", ROOT / "out"
 WINDOW_DAYS = 600  # calendar days of prices each run needs
-FIELDS = {"trades": ["date", "portfolio", "side", "symbol", "qty", "price", "value", "reason", "entry_date", "pnl", "pnl_pct"],
-          "skips": ["date", "portfolio", "symbol", "reason"],
-          "equity": ["date", "portfolio", "equity", "cash", "holdings", "drawdown", "nifty500"]}
 
 
 def read(path, default=None):
@@ -35,17 +34,6 @@ def read(path, default=None):
 def write(path, obj):
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n")
-
-
-def log(name, rows):
-    path = STATE / f"{name}.csv"
-    fresh = not path.exists()
-    path.parent.mkdir(exist_ok=True)
-    with open(path, "a", newline="") as f:
-        w = csv.DictWriter(f, FIELDS[name], lineterminator="\n")
-        if fresh:
-            w.writeheader()
-        w.writerows(rows)
 
 
 def today():
@@ -179,12 +167,13 @@ def close():
             log("skips", sk)
             log("equity", [{"date": d, "portfolio": q["id"], "equity": round(s["equity"], 2), "cash": round(s["cash"], 2), "holdings": len(s["positions"]),
                             "drawdown": round(1 - s["equity"] / s["peak"], 5), "nifty500": round(float(p.index[t]), 2)}])
+            log("holdings", records.snapshot(s, d))
             traded_now += tr
             if abs(s["equity"] / before - 1) > cfg["limits"]["daily_move_alarm"]:
                 ctl["halt_buys"], ctl["note"] = True, f"Automatic stop on {d}: {q['id']} moved {s['equity'] / before - 1:+.1%} in one day. Check the data."
                 write(ROOT / "config" / "control.json", ctl)
                 alerts.append(ctl["note"])
-            if s["pause_left"] == q["params"]["pause"]:
+            if q["params"]["trigger"] and s["pause_left"] == q["params"]["pause"]:
                 alerts.append(f"{q['id']} hit its portfolio loss limit. It sells everything and stops buying for {q['params']['pause']} sessions.")
         for sym, x in s["positions"].items():
             if x["idle"] in (10, 40, 100) and todo:
@@ -203,13 +192,33 @@ def close():
     write(STATE / "plan.json", {"as_of": last, "for": nxt, "portfolios": plans})
     if ctl["halt_buys"] or ctl["halt_all"]:
         alerts.append("Safety switch is on: " + (ctl["note"] or "set by hand"))
-    alerts = list(dict.fromkeys(alerts))
-    write(STATE / "alerts.json", {"date": last, "alerts": alerts})
-    report.dashboard()
-    if any(n for *_, n in states):
+    floor = min(q["params"]["near_high"] for q, *_ in states)
+    records.log_signals(last, nxt, [c for c in up if c["high_ratio"] >= floor])
+    sessions = max((n for *_, n in states), default=0)
+    records.audit("close", "ok", sessions, len(traded_now), f"plan for {nxt}")
+    alerts = extras(last, list(dict.fromkeys(alerts)))
+    if sessions:
         report.evening_email(traded_now, alerts)
     else:
         print("No new session. Dashboard refreshed, no email.")
+
+
+def extras(last, alerts):
+    """The dashboard, the Excel report and the database. The ledger is already saved, so a failure here is reported and never blocks it."""
+    write(STATE / "alerts.json", {"date": last, "alerts": alerts})
+    for name, build in (("Excel report", report.excel_report), ("database", records.build_db)):
+        try:
+            build()
+        except Exception as e:
+            alerts.append(f"The {name} could not be updated ({type(e).__name__}: {e}). The ledger is not affected.")
+            write(STATE / "alerts.json", {"date": last, "alerts": alerts})
+    report.dashboard()
+    return alerts
+
+
+def rebuild():
+    saved = read(STATE / "alerts.json", {"date": "", "alerts": []})
+    print("\n".join(extras(saved["date"], saved["alerts"])) or "Records rebuilt.")
 
 
 # ---------------------------------------------------------------- the rest
@@ -236,7 +245,7 @@ def mark_gap(symbol, day, kind):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("fetch", "close", "weekly", "review"):
+    for c in ("fetch", "close", "weekly", "review", "records"):
         sub.add_parser(c)
     for c in ("live", "record-checks"):
         sub.add_parser(c).add_argument("file")
@@ -260,8 +269,12 @@ def main():
         elif a.cmd == "retire":
             review.retire(a.id, a.why, str(today()))
         else:
-            {"fetch": fetch, "close": close, "weekly": report.weekly_email, "review": review.show}[a.cmd]()
+            {"fetch": fetch, "close": close, "weekly": report.weekly_email, "review": review.show, "records": rebuild}[a.cmd]()
+        if a.cmd in ("mark-gap", "record-checks", "add-challenger", "retire"):
+            records.audit(a.cmd, "ok", detail=json.dumps({k: v for k, v in vars(a).items() if k not in ("cmd", "file")}))
     except D.DataError as e:
+        if a.cmd == "close":
+            records.audit("close", "stopped", detail=e)
         print(f"STOPPED, nothing was traded: {e}")
         sys.exit(2)
 

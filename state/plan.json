@@ -70,6 +70,40 @@
    ],
    "paused": false
   },
+  "S0000-L1": {
+   "sell": [],
+   "buy": [
+    {
+     "symbol": "LUMAXTECH",
+     "qty": 9,
+     "close": 2594.8,
+     "value": 23400,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "SANSERA",
+     "qty": 4,
+     "close": 5393.2,
+     "value": 21616,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "UNOMINDA",
+     "qty": 18,
+     "close": 1335.0,
+     "value": 24078,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "BELRISE",
+     "qty": 84,
+     "close": 294.64,
+     "value": 24799,
+     "sector": "Automobile and Auto Components"
+    }
+   ],
+   "paused": false
+  },
   "S0616-V1": {
    "sell": [],
    "buy": [

@@ -2,3 +2,4 @@ date,action,id,why
 2026-12-27,started,S0616-L1,Default. Smallest falls in all five backtest windows
 2026-12-27,started,S0818-L1,Comparison. Higher backtest return with larger falls
 2026-12-27,started,S0616-V1,Challenger. S0616-L1 plus company checks that can only reject
+2026-12-27,started,S0000-L1,Baseline. Same signals with no stops or loss limit

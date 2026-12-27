@@ -2,6 +2,8 @@
 
 **Frozen on 27 December 2026. First session: 28 December 2026.**
 
+S0000-L1, the database, the Excel report and the walk-forward test were added on 27 December, before the first session. The rules of the other three portfolios did not change.
+
 These are the exact rules the cloud agents follow. They turn the S0616 and S0818 research into something that can run every day: whole shares, a fixed ranking, and a defined answer for missing prices and failed orders.
 
 No real orders are placed. The system has no broker order code.
@@ -14,6 +16,7 @@ Each portfolio starts with ₹10,00,000 of virtual money and is always tested on
 |---|---|---|
 | **S0616-L1** | Default | Does the version with the smallest backtest falls hold up on new dates? |
 | **S0818-L1** | Comparison | Is the higher-return version worth its larger falls? |
+| **S0000-L1** | Baseline | Do the stops and loss limits help? Same signals, no stops |
 | **S0616-V1** | Challenger | Do company checks reduce losses? |
 
 The Nifty 500 price index is the benchmark.
@@ -33,6 +36,8 @@ A changed rule always gets a new ID. The code refuses to run a portfolio whose r
 | Company checks | Off | Off | On, reject only |
 
 Volatility factor = 0.35 ÷ yearly volatility, kept between 0.5 and 1.5. Volatility uses the last 63 daily returns up to the signal.
+
+**S0000-L1** uses S0818-L1's settings with the trailing stop and the portfolio loss limit off. It sells only on the sector review. It is a yardstick and can never become the default.
 
 ## 3. Choosing stocks
 
@@ -123,10 +128,22 @@ S0818-L1 is held to the same four checks before it could replace S0616-L1.
 
 Groww has no single file with every stock's prices, so it cannot feed the screen of about 2,600 stocks.
 
-## 10. What was checked before the start
+## 10. Records
+
+| Record | Where | What it holds |
+|---|---|---|
+| Ledger | `state/*.csv`, `state/*.json` | Trades, skipped signals, daily values, daily holdings with stop levels, eligible stocks |
+| Audit log | `state/audit.csv` | Each ledger run: time, result, fingerprints of the prices and rules used, code version |
+| Database | `state/paper.db` (SQLite) | All of the above in one file |
+| Excel report | `docs/paper-trading.xlsx` | Performance, holdings, stops, sectors, orders, trades and warnings |
+
+The text files are the ledger, and Git keeps every past version. The database is rebuilt from them each evening, so it cannot drift from them. If the database or the Excel report fails, the ledger is still saved and the email says what failed.
+
+## 11. What was checked before the start
 
 - **Signals:** from 20 May to 24 December 2026, 737 of the 763 signals in the original Dhan backtest also appear here. This system found 32 others. The two data sources rank some stocks differently near the 100 and 500 cut-offs.
 - **Ledger:** it gives the same portfolio value as the original simulator in 24 randomised tests, with the live-only limits switched off.
+- **Walk-forward:** settings were tested on seven separate years, 2020 to 2026. S0616 had the smallest worst fall of the three strategies (20.3%, against 26.4% for S0818 and 35.7% for S0000) and the lowest yearly return. See [the full result](research/walk-forward.md).
 - **Known limits:** the backtest settings were chosen on past prices, some delisted stocks are missing, and sector labels are today's. Paper fills at the opening price ignore the effect of your own order. Six months of paper trading can expose a broken strategy, but it cannot prove a good one.
 
 This is a research tool, not investment advice.

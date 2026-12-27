@@ -39,6 +39,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted)}
 <main>
 <h1>Paper trading dashboard</h1>
 <p class="muted" id="asof"></p>
+<p><a href="paper-trading.xlsx" download>Download the Excel report</a></p>
 <div id="alerts"></div>
 <div class="tiles" id="tiles"></div>
 <h2>Growth of ₹100</h2>
@@ -47,6 +48,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted)}
 <div class="card scroll" id="plan"></div>
 <div class="row"><h2>Holdings</h2><select id="pick" aria-label="Portfolio"></select></div>
 <div class="card scroll" id="hold" style="margin-top:10px"></div>
+<h2>Sector allocation</h2><div class="card scroll" id="sectors"></div>
 <h2>Recent trades</h2><div class="card scroll" id="trades"></div>
 <h2>Signals not taken</h2><div class="card scroll" id="skips"></div>
 <h2>Improvement tests</h2>
@@ -78,11 +80,12 @@ P.forEach((p, i) => color[p.id] = `var(--s${i % 6 + 1})`);
 $("asof").textContent = `Prices to ${day(D.as_of)}. Started ${day(live[0] && live[0].start)} with ${live[0] ? inr(live[0].capital) : ""} of virtual money in each portfolio.`;
 const notes = [...D.alerts.alerts];
 if (notes.length) { const c = el("div", null, "card alert"), u = el("ul"); c.append(el("strong", "Needs attention")); notes.forEach(n => u.append(el("li", n))); c.append(u); $("alerts").append(c); }
+if (D.warnings.length) { const c = el("div", null, "card"), u = el("ul"); c.style.marginTop = "16px"; u.style.cssText = "margin:4px 0 0;padding-left:20px"; c.append(el("strong", "Close to a limit")); D.warnings.forEach(n => u.append(el("li", n))); c.append(u); $("alerts").append(c); }
 live.forEach(p => {
   const c = el("div", null, "card tile"), n = el("div", null, "name"), k = el("span", null, "key"); k.style.background = color[p.id];
   n.append(k, el("span", p.label)); c.append(n, el("div", inr(p.equity), "big"), el("div", pct(p.return) + " since start", tone(p.return)));
   const dl = el("dl");
-  [["Nifty 500, same period", pct(p.nifty)], ["Worst fall", (p.max_fall * 100).toFixed(1) + "%"], ["Stocks held", p.holdings.length], ["Cash", inr(p.cash)],
+  [["Nifty 500, same period", pct(p.nifty)], ["Fall from peak now", (p.fall_now * 100).toFixed(1) + "%"], ["Worst fall", (p.max_fall * 100).toFixed(1) + "%"], ["Stocks held", p.holdings.length], ["Cash", inr(p.cash)],
    ["Completed trades", p.sales], ["Winning trades", p.win_rate == null ? "–" : (p.win_rate * 100).toFixed(0) + "%"]].forEach(([a, b]) => dl.append(el("dt", a), el("dd", b)));
   if (p.paused) dl.append(el("dt", "Buying paused for"), el("dd", p.paused + " sessions"));
   c.append(dl); $("tiles").append(c);
@@ -123,12 +126,14 @@ $("planh").textContent = `Orders planned for ${day((D.plan || {}).for)}`;
 table($("plan"), [["", r => r.side], ["Stock", r => r.symbol], ["Last close", r => num(r.close), 1], ["Why", r => r.reason || "Strong sector: " + r.sector], ["Portfolios", r => r.ids.join(", ")]], Object.values(orders), "No orders planned.");
 live.forEach(p => { const o = el("option", p.label); o.value = p.id; $("pick").append(o); });
 const holdings = () => table($("hold"), [["Stock", r => r.symbol], ["Sector", r => r.sector], ["Bought", r => day(r.entry_date)], ["Shares", r => num(r.qty), 1], ["Price paid", r => num(r.entry), 1], ["Last close", r => num(r.last), 1],
-  ["Value", r => inr(r.value), 1], ["Gain", r => pct(r.gain), 1, r => tone(r.gain)], ["Above stop", r => r.sell_next ? "Selling next" : pct(r.stop_gap), 1]], (P.find(p => p.id === $("pick").value) || {holdings: []}).holdings, "Nothing held yet.");
+  ["Value", r => inr(r.value), 1], ["Gain", r => pct(r.gain), 1, r => tone(r.gain)], ["Stop level", r => r.stop_level == null ? "None" : num(r.stop_level), 1], ["Above stop", r => r.sell_next ? "Selling next" : pct(r.stop_gap), 1]], (P.find(p => p.id === $("pick").value) || {holdings: []}).holdings, "Nothing held yet.");
 $("pick").onchange = holdings; holdings();
+const secs = [...new Set(live.flatMap(p => p.sectors.map(x => x.sector)))], share = (p, s) => (p.sectors.find(x => x.sector === s) || {share: 0}).share, most = s => Math.max(...live.map(p => share(p, s)));
+table($("sectors"), [["Sector", s => s], ...live.map(p => [p.label, s => (share(p, s) * 100).toFixed(1) + "%", 1])], secs.sort((a, b) => most(b) - most(a)), "Nothing held yet.");
 table($("trades"), [["Date", r => day(r.date)], ["", r => r.side === "BUY" ? "Buy" : "Sell"], ["Stock", r => r.symbol], ["Shares", r => num(r.qty), 1], ["Price", r => num(r.price), 1], ["Result", r => r.side === "SELL" ? pct(r.pnl_pct) : "", 1, r => tone(r.pnl_pct)], ["Why", r => r.reason], ["Portfolio", r => r.portfolio]], D.trades, "No trades yet.");
 table($("skips"), [["Date", r => day(r.date)], ["Stock", r => r.symbol], ["Why", r => r.reason], ["Portfolio", r => r.portfolio]], D.skips, "None yet.");
 table($("tests"), [["Version", r => r.label], ["Question", r => r.why], ["Started", r => day(r.start)], ["Sessions", r => r.sessions, 1], ["Return", r => pct(r.return), 1], ["Worst fall", r => (r.max_fall * 100).toFixed(1) + "%", 1],
-  ["Status", r => r.retired ? "Retired " + day(r.retired) : r.ready ? "Passed, awaiting approval" : "Testing"]], P.filter(p => p.role !== "default"), "None yet.");
+  ["Status", r => r.retired ? "Retired " + day(r.retired) : r.role === "baseline" ? "Baseline" : r.ready ? "Passed, awaiting approval" : "Testing"]], P.filter(p => p.role !== "default"), "None yet.");
 </script>
 </body>
 </html>
