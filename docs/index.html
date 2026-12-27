@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Paper trading dashboard</title>
 <style>
-:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--text:#191919;--muted:#666;--line:#e3e3e0;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--good:#006c10;--bad:#b32626}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--text:#efefef;--muted:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--good:#3fc455;--bad:#f08080}}
+:root{color-scheme:light;--page:#f6f6f4;--surface:#fff;--text:#191919;--muted:#666;--line:#e3e3e0;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--good:#006c10;--bad:#b32626;--on:#17a34a;--off:#d93636}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--text:#efefef;--muted:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--good:#3fc455;--bad:#f08080;--on:#2fc765;--off:#ee5a5a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:24px;margin:0}h2{font-size:18px;margin:36px 0 10px}
 p{margin:6px 0}.muted{color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
 .tile .name{display:flex;align-items:center;gap:8px;font-weight:600}
 .key{width:16px;height:3px;border-radius:2px;flex:none}
@@ -32,6 +32,21 @@ tr:last-child td{border-bottom:0}
 #tip div{display:flex;align-items:center;gap:8px}#tip b{min-width:52px;text-align:right}
 select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.row h2{margin-bottom:0}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.agent{--c:var(--muted);text-align:center;border-top:4px solid var(--c)}
+.agent.working{--c:var(--on)}.agent.off{--c:var(--off)}
+.agent svg{width:120px;height:120px;display:block;margin:0 auto 6px;overflow:visible}
+.agent h3{font-size:16px;margin:0}.agent p{font-size:13px;margin:4px 0 0}
+.state{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;margin-top:6px}
+.state i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.agent .open,.agent .screen{display:none}.agent.working .open,.agent.working .screen{display:inline}.agent.working .shut,.agent.working .zz{display:none}
+.agent .warn{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+.working .bot{animation:bob 1.6s ease-in-out infinite}.working .bulb,.working .state i{animation:glow 1.2s ease-in-out infinite}
+.working .armL{animation:tap .5s ease-in-out infinite}.working .armR{animation:tap .5s ease-in-out .25s infinite}
+.working .open{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}.off .zz{animation:drift 3s ease-in-out infinite}}
+@keyframes bob{50%{transform:translateY(-3px)}}@keyframes glow{50%{opacity:.35}}@keyframes tap{50%{transform:translateY(-4px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes drift{50%{transform:translate(3px,-4px);opacity:.4}}
 details{margin-top:10px}summary{cursor:pointer;color:var(--muted)}
 </style>
 </head>
@@ -41,6 +56,9 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted)}
 <p class="muted" id="asof"></p>
 <p><a href="paper-trading.xlsx" download>Download the Excel report</a></p>
 <div id="alerts"></div>
+<h2>Agents</h2>
+<div class="agents" id="agents"></div>
+<h2>Portfolios</h2>
 <div class="tiles" id="tiles"></div>
 <h2>Growth of ₹100</h2>
 <div class="card"><div class="legend" id="legend"></div><div id="chart"></div><details><summary>Show as a table</summary><div class="scroll" id="curve"></div></details></div>
@@ -134,6 +152,58 @@ table($("trades"), [["Date", r => day(r.date)], ["", r => r.side === "BUY" ? "Bu
 table($("skips"), [["Date", r => day(r.date)], ["Stock", r => r.symbol], ["Why", r => r.reason], ["Portfolio", r => r.portfolio]], D.skips, "None yet.");
 table($("tests"), [["Version", r => r.label], ["Question", r => r.why], ["Started", r => day(r.start)], ["Sessions", r => r.sessions, 1], ["Return", r => pct(r.return), 1], ["Worst fall", r => (r.max_fall * 100).toFixed(1) + "%", 1],
   ["Status", r => r.retired ? "Retired " + day(r.retired) : r.role === "baseline" ? "Baseline" : r.ready ? "Passed, awaiting approval" : "Testing"]], P.filter(p => p.role !== "default"), "None yet.");
+// agents: the state comes from docs/agents.json, which each run writes when it starts and when it ends
+const AGENTS = [
+  {id: "morning", name: "Morning agent", job: "Checks opening prices on Groww", days: [1, 2, 3, 4, 5], at: [9, 27],
+   badge: '<circle cx="98" cy="22" r="8" fill="#f2a600"/><g stroke="#f2a600" stroke-width="2.5" stroke-linecap="round"><path d="M98 8v-3M98 39v-3M84 22h-3M115 22h-3M88 12l-2-2M108 12l2-2M88 32l-2 2M108 32l2 2"/></g>'},
+  {id: "evening", name: "Evening agent", job: "Books paper trades and checks stops", days: [1, 2, 3, 4, 5], at: [18, 17],
+   badge: '<path d="M104 32a13 13 0 1 1-8-23 10.5 10.5 0 0 0 8 23z" fill="#7a8cf0"/><circle cx="110" cy="13" r="1.8" fill="#7a8cf0"/><circle cx="114" cy="24" r="1.3" fill="#7a8cf0"/>'},
+  {id: "weekly", name: "Weekly report agent", job: "Writes Saturday's report", days: [6], at: [10, 7],
+   badge: '<rect x="86" y="8" width="26" height="30" rx="4" fill="var(--surface)" stroke="#257de0" stroke-width="2.5"/><path d="M93 31v-7M99 31V17M105 31v-10" stroke="#257de0" stroke-width="3" stroke-linecap="round"/>'},
+  {id: "improver", name: "Improvement agent", job: "Reviews results and tests new ideas", date: 3, at: [11, 12],
+   badge: '<path d="M99 7a11 11 0 0 0-6 20c1.500 1.200 2 2.500 2 4h8c0-1.500.5-2.800 2-4a11 11 0 0 0-6-20z" fill="#f2a600"/><path d="M95.500 34.500h7M96.500 38h5" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/>'}];
+const BOT = badge => `<svg viewBox="0 0 120 120" aria-hidden="true">${badge}<g class="bot"><path d="M60 26V15" stroke="var(--c)" stroke-width="3"/><circle class="bulb" cx="60" cy="12" r="5" fill="var(--c)"/>
+<rect x="30" y="26" width="60" height="42" rx="13" fill="var(--c)"/><rect x="24" y="39" width="6" height="15" rx="3" fill="var(--c)"/><rect x="90" y="39" width="6" height="15" rx="3" fill="var(--c)"/><rect x="37" y="33" width="46" height="28" rx="9" fill="#10151c"/>
+<g class="open" fill="#fff"><circle cx="49" cy="45" r="4.500"/><circle cx="71" cy="45" r="4.500"/></g><path class="open" d="M54 53q6 4.500 12 0" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/>
+<path class="shut" d="M44 46q5 4 10 0M66 46q5 4 10 0M56 54h8" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/>
+<rect x="38" y="72" width="44" height="30" rx="9" fill="var(--c)"/><rect class="armL" x="25" y="75" width="10" height="24" rx="5" fill="var(--c)"/><rect class="armR" x="85" y="75" width="10" height="24" rx="5" fill="var(--c)"/></g>
+<rect x="30" y="92" width="60" height="22" rx="4" fill="var(--surface)" stroke="var(--muted)" stroke-width="2.500"/><path class="screen" d="M38 107l9-6 8 4 9-7 9 3 9-5" stroke="var(--c)" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="zz" fill="var(--muted)" font-weight="700" font-family="system-ui,sans-serif"><text x="8" y="34" font-size="13">z</text><text x="17" y="23" font-size="10">z</text></g></svg>`;
+const STALE = 60 * 60e3, IST = 330 * 60e3; // a run that has not reported an end after an hour did not finish
+const when = ms => new Date(ms).toLocaleString("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"});
+function nextRun(a, now) {
+  for (let k = 0; k < 40; k++) {
+    const d = new Date(now + IST + k * 864e5), t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), ...a.at) - IST;
+    if (t > now && (a.days ? a.days.includes(d.getUTCDay()) : d.getUTCDate() === a.date)) return t;
+  }
+}
+function agentCards(status) {
+  const now = Date.now();
+  $("agents").replaceChildren(...AGENTS.map(a => {
+    const s = status && status[a.id], began = s && Date.parse(s.started), late = s && s.state === "working" && now - began > STALE, on = s && s.state === "working" && !late;
+    const c = el("div", null, "card agent " + (on ? "working" : status ? "off" : ""));
+    c.innerHTML = BOT(a.badge);
+    const st = el("div", null, "state"); st.append(el("i"), el("span", on ? "Working" : status ? "Not working" : "Status unavailable"));
+    c.append(el("h3", a.name), st, el("p", a.job, "muted"));
+    if (late) c.append(el("p", `Did not finish. Started ${when(began)}`, "warn"));
+    else if (on) c.append(el("p", `Started ${when(began)}`, "muted"));
+    else if (s && s.state === "failed") c.append(el("p", `Last run failed, ${when(Date.parse(s.finished))}`, "warn"));
+    else if (s) c.append(el("p", `Last run finished ${when(Date.parse(s.finished))}`, "muted"));
+    else if (status) c.append(el("p", "Not run yet", "muted"));
+    if (!on) c.append(el("p", `Next run ${when(nextRun(a, now))}`, "muted"));
+    return c;
+  }));
+}
+let seen = null;
+async function agentStatus() {
+  // GitHub's API shows a push at once; the copy next to this page can lag by several minutes
+  for (const [u, o] of [["https://api.github.com/repos/ashueie-ux/sudhir-paper-trader/contents/docs/agents.json?ref=main", {headers: {Accept: "application/vnd.github.raw+json"}}], ["agents.json?t=" + Date.now(), {cache: "no-store"}]]) {
+    try { const r = await fetch(u, o); if (r.ok) { seen = await r.json(); break; } } catch (e) { /* try the next copy */ }
+  }
+  agentCards(seen);
+}
+agentCards(null); agentStatus(); setInterval(() => { if (!document.hidden) agentStatus(); }, 90e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) agentStatus(); });
 </script>
 </body>
 </html>

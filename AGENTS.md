@@ -17,7 +17,10 @@ This repository runs a paper-trading test. Read `RULES.md` for the trading rules
 ```sh
 git checkout main && git pull --ff-only
 python3 -c "import pandas, numpy, openpyxl" || pip install -q pandas numpy openpyxl
+python3 -m trader.status <agent> start
 ```
+
+`<agent>` is `morning`, `evening`, `weekly` or `improver`. This turns the agent green on the dashboard. It makes its own small commit and push.
 
 ## End of every job that changed files
 
@@ -26,6 +29,17 @@ git add -A && git commit -m "<job> <date>" && git push origin main
 ```
 
 Commit and push **before** sending the email. If the push is rejected, pull with `--rebase` and push again. If it still fails, do not send the normal email; send the failure email.
+
+## Last step of every job
+
+Always finish with one of these, also when there was nothing to do:
+
+```sh
+python3 -m trader.status <agent> done     # the job finished, or there was nothing to do today
+python3 -m trader.status <agent> failed   # the job could not finish
+```
+
+If a status command prints a problem, carry on. It only affects the picture on the dashboard, so it is never a reason to stop a job or to send a failure email.
 
 ## Failure email
 
