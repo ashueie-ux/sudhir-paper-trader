@@ -3,37 +3,38 @@ NAUKRI,2025-05-07,0.2,split,Yahoo
 RAYMOND,2025-05-14,0.3356133733938503,gap,rule: overnight jump beyond exchange limits
 ABFRL,2025-05-22,0.3643799962818368,gap,rule: overnight jump beyond exchange limits
 BSE,2025-05-23,0.3333333333333333,split,Yahoo
+UEL,2025-05-30,0.5952380952380952,split,NSE: BONUS 17:25
 COFORGE,2025-06-04,0.2,split,Yahoo
-VESUVIUS,2025-06-10,0.101042637958803,gap,rule: overnight jump beyond exchange limits
+VESUVIUS,2025-06-10,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 JSLL,2025-06-12,0.2,split,Yahoo
 VIMTALABS,2025-06-13,0.5,split,Yahoo
-BAJFINANCE,2025-06-16,0.5,split,Yahoo
+BAJFINANCE,2025-06-16,0.1,split,NSE: BONUS 4:1 and FV SPLT FRM RS 2 TO RE 1
 VMART,2025-06-23,0.25,split,Yahoo
 CONCOR,2025-07-04,0.8,split,Yahoo
-IRISDOREME,2025-07-04,0.4749738532795457,gap,rule: overnight jump beyond exchange limits
+IRISDOREME,2025-07-04,0.5,split,NSE: BONUS 1:1
 PARAS,2025-07-04,0.5,split,Yahoo
-SHARDAMOTR,2025-07-04,0.5113853807883658,gap,rule: overnight jump beyond exchange limits
+SHARDAMOTR,2025-07-04,0.5,split,NSE: BONUS 1:1
 DYCL,2025-07-11,0.5,split,Yahoo
-ROTO,2025-07-11,0.347732181425486,gap,rule: overnight jump beyond exchange limits
+ROTO,2025-07-11,0.3333333333333333,split,NSE: BONUS 2:1
 VERTOZ,2025-07-11,10.499454743729553,gap,rule: overnight jump beyond exchange limits
-ANUHPHR,2025-07-15,0.5054632972322504,gap,rule: overnight jump beyond exchange limits
+ANUHPHR,2025-07-15,0.5,split,NSE: BONUS 1:1
 ASHOKLEY,2025-07-16,0.5,split,Yahoo
-IFGLEXPOR,2025-07-18,0.5075272694492022,gap,rule: overnight jump beyond exchange limits
+IFGLEXPOR,2025-07-18,0.5,split,NSE: BONUS 1:1
 INDOTHAI,2025-07-18,0.1,split,Yahoo
 MOTHERSON,2025-07-18,0.6666666666666666,split,Yahoo
 MSUMI,2025-07-18,0.6666666666666666,split,Yahoo
-KELLTONTEC,2025-07-25,0.2155627940644227,gap,rule: overnight jump beyond exchange limits
+KELLTONTEC,2025-07-25,0.2,split,NSE: FV SPLT FRM RS 5 TO RE 1
 NESTLEIND,2025-08-08,0.5,split,Yahoo
 INDIAGLYCO,2025-08-12,0.5,split,Yahoo
-VRLLOG,2025-08-14,0.5021070563973818,gap,rule: overnight jump beyond exchange limits
+VRLLOG,2025-08-14,0.5,split,NSE: BONUS 1:1
 DEVIT,2025-08-21,0.3999999999999999,gap,rule: overnight jump beyond exchange limits
-AARON,2025-08-25,0.5348837209302325,gap,rule: overnight jump beyond exchange limits
+AARON,2025-08-25,0.5,split,NSE: BONUS 1:1
 HDFCBANK,2025-08-26,0.5,split,Yahoo
 KARURVYSYA,2025-08-26,0.8333333333333334,split,Yahoo
-STEELCAS,2025-08-29,0.1972615244180739,gap,rule: overnight jump beyond exchange limits
-PAVNAIND,2025-09-01,0.1012826718296224,gap,rule: overnight jump beyond exchange limits
+STEELCAS,2025-08-29,0.2,split,NSE: FVSPLT FRM RS 5 TO RE 1
+PAVNAIND,2025-09-01,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 PATANJALI,2025-09-11,0.3333333333333333,split,Yahoo
-FISCHER,2025-09-12,0.1005650715168638,gap,rule: overnight jump beyond exchange limits
+FISCHER,2025-09-12,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 NDTV,2025-09-12,0.7540174617233962,gap,rule: overnight jump beyond exchange limits
 GODFRYPHLP,2025-09-16,0.3333333333333333,split,Yahoo
 ZYDUSWELL,2025-09-18,0.2,split,Yahoo
@@ -43,37 +44,37 @@ SANDUMA,2025-09-22,0.3333333333333333,split,Yahoo
 PIDILITIND,2025-09-23,0.5,split,Yahoo
 TIMETECHNO,2025-09-23,0.5,split,Yahoo
 SHANKARA,2025-09-24,0.2574457344775366,gap,rule: overnight jump beyond exchange limits
-NAZARA,2025-09-26,0.5,split,Yahoo
-RMDRIP,2025-09-26,0.0996590611067401,gap,rule: overnight jump beyond exchange limits
+NAZARA,2025-09-26,0.25,split,NSE: BONUS 1:1 and FV SPLT FRM RS 4 TO RS 2
+RMDRIP,2025-09-26,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 SHILPAMED,2025-10-03,0.5,split,Yahoo
-SUMEETINDS,2025-10-03,0.2099834528405957,gap,rule: overnight jump beyond exchange limits
-SIGMA,2025-10-06,0.1003637720361906,gap,rule: overnight jump beyond exchange limits
+SUMEETINDS,2025-10-03,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
+SIGMA,2025-10-06,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 AGIIL,2025-10-10,0.2,split,Yahoo
 CAPTRUST,2025-10-10,0.6888789837307778,gap,rule: overnight jump beyond exchange limits
-LGHL,2025-10-10,0.4371403275785746,gap,rule: overnight jump beyond exchange limits
-UEL,2025-10-13,0.3168170189847852,gap,rule: overnight jump beyond exchange limits
-UNIVASTU,2025-10-13,0.3432494279176201,gap,rule: overnight jump beyond exchange limits
+LGHL,2025-10-10,0.4166666666666667,split,NSE: BONUS 7:5
+UEL,2025-10-10,0.3333333333333333,split,NSE: BONUS 2:1
+UNIVASTU,2025-10-13,0.3333333333333333,split,NSE: BONUS 2:1
 GOKULAGRO,2025-10-14,0.5,split,Yahoo
 TATAINVEST,2025-10-14,0.1,split,Yahoo
 TMPV,2025-10-14,0.6053726825576996,gap,rule: overnight jump beyond exchange limits
 SKFINDIA,2025-10-15,0.4592284961265075,gap,rule: overnight jump beyond exchange limits
-ABINFRA,2025-10-17,0.0994615462765416,gap,rule: overnight jump beyond exchange limits
+ABINFRA,2025-10-17,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 ROLEXRINGS,2025-10-17,0.1,split,Yahoo
-GEEKAYWIRE,2025-10-30,0.508130081300813,gap,rule: overnight jump beyond exchange limits
-FCL,2025-10-31,0.5,split,Yahoo
+GEEKAYWIRE,2025-10-30,0.5,split,NSE: FVSPLT FRM RS 2 TO RE 1
+FCL,2025-10-31,0.1,split,NSE: BONUS 4:1 and FVSPLT FRM RS 2 TO RE 1
 BEML,2025-11-03,0.5,split,Yahoo
 ALLCARGO,2025-11-12,0.3129613227044582,gap,rule: overnight jump beyond exchange limits
 SMCGLOBAL,2025-11-14,0.5,split,Yahoo
 WEBELSOLAR,2025-11-14,0.1,split,Yahoo
 HDFCAMC,2025-11-26,0.5,split,Yahoo
-SIKKO,2025-11-27,0.1005115319034371,gap,rule: overnight jump beyond exchange limits
+SIKKO,2025-11-27,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 THYROCARE,2025-11-28,0.3333333333333333,split,Yahoo
 CAMS,2025-12-05,0.2,split,Yahoo
 HCC,2025-12-05,0.7706245181187354,gap,rule: overnight jump beyond exchange limits
-SIKKO,2025-12-08,0.5244565217391305,gap,rule: overnight jump beyond exchange limits
+SIKKO,2025-12-08,0.5,split,NSE: BONUS 1:1
 BECTORFOOD,2025-12-12,0.2,split,Yahoo
-BHARATRAS,2025-12-12,0.2574747474747474,gap,rule: overnight jump beyond exchange limits
-MONEYBOXX,2025-12-15,0.5131240349974268,gap,rule: overnight jump beyond exchange limits
+BHARATRAS,2025-12-12,0.25,split,NSE: BONUS 1:1 and FVSPLT FRM RS 10 TO RS 5
+MONEYBOXX,2025-12-15,0.5,split,NSE: BONUS 1:1
 LALPATHLAB,2025-12-19,0.5,split,Yahoo
 KMEW,2025-12-22,0.5,split,Yahoo
 GRMOVER,2025-12-24,0.3333333333333333,split,Yahoo
@@ -84,32 +85,33 @@ MCX,2026-01-02,0.2,split,Yahoo
 ORIENTTECH,2026-01-05,0.9090909090909092,split,Yahoo
 SKMEGGPROD,2026-01-12,0.5,split,Yahoo
 AIIL,2026-01-13,0.2,split,Yahoo
-AJMERA,2026-01-14,0.2009779682435031,gap,rule: overnight jump beyond exchange limits
+AJMERA,2026-01-14,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 KOTAKBANK,2026-01-14,0.2,split,Yahoo
-BESTAGRO,2026-01-16,0.0730078304928604,gap,rule: overnight jump beyond exchange limits
-DELPHIFX,2026-02-13,0.0696971025292596,gap,rule: overnight jump beyond exchange limits
+BESTAGRO,2026-01-16,0.0666666666666666,split,NSE: BONUS 1:2 and FVSPLT FRM RS 10 TO RE 1
+AXITA,2026-02-13,0.9090909090909092,split,NSE: BONUS 1:10
+DELPHIFX,2026-02-13,0.0666666666666666,split,NSE: BONUS 2:1 and FVSPLT FRM RS 10 TO RS 2
 SADHNANIQ,2026-02-18,0.2959001782531194,gap,rule: overnight jump beyond exchange limits
 ANGELONE,2026-02-26,0.1,split,Yahoo
 INFOBEAN,2026-02-27,0.25,split,Yahoo
-VGL,2026-03-02,0.5361854945741276,gap,rule: overnight jump beyond exchange limits
-AQYLON,2026-03-05,0.100544230237063,gap,rule: overnight jump beyond exchange limits
-KAPSTON,2026-03-06,0.6916498993963782,gap,rule: overnight jump beyond exchange limits
-SILVERTUC,2026-03-06,0.5,split,Yahoo
+VGL,2026-03-02,0.5,split,NSE: FVSPLT FRM RS 10 TO RS 5
+AQYLON,2026-03-05,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
+KAPSTON,2026-03-06,0.6666666666666666,split,NSE: BONUS 1:2
+SILVERTUC,2026-03-06,0.1,split,NSE: BONUS 1:1 and FVSPLT FRM RS 10 TO RS 2
 CUPID,2026-03-09,0.2,split,Yahoo
 ECLERX,2026-03-13,0.5,split,Yahoo
 MAHAPEXLTD,2026-03-20,0.4775413711583924,gap,rule: overnight jump beyond exchange limits
 METROPOLIS,2026-03-20,0.25,split,Yahoo
-KILITCH,2026-03-24,0.4846938775510204,gap,rule: overnight jump beyond exchange limits
+KILITCH,2026-03-24,0.5,split,NSE: BONUS 1:1
 V2RETAIL,2026-03-25,0.1,split,Yahoo
 HIRECT,2026-03-27,0.5,split,Yahoo
 IRB,2026-03-30,0.5,split,Yahoo
-RNBDENIMS,2026-04-02,0.3166394779771615,gap,rule: overnight jump beyond exchange limits
-RMDRIP,2026-04-10,0.6048780487804878,gap,rule: overnight jump beyond exchange limits
-PASHUPATI,2026-04-17,0.0995718410833416,gap,rule: overnight jump beyond exchange limits
-AHCL,2026-04-24,0.1112733847972738,gap,rule: overnight jump beyond exchange limits
+RNBDENIMS,2026-04-02,0.3333333333333333,split,NSE: BONUS 1:2 and FV SPLT FRM RS 2 TO RE 1
+RMDRIP,2026-04-10,0.5833333333333334,split,NSE: BONUS 5:7
+PASHUPATI,2026-04-17,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
+AHCL,2026-04-24,0.1,split,NSE: BONUS 1:1 and FVSPLT FRM RS 10 TO RS 2
 VEDL,2026-04-30,0.374224405377456,gap,rule: overnight jump beyond exchange limits
-AVROIND,2026-05-05,0.0995279307631786,gap,rule: overnight jump beyond exchange limits
-LEMERITE,2026-05-29,0.1900124843945068,gap,rule: overnight jump beyond exchange limits
+AVROIND,2026-05-05,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
+LEMERITE,2026-05-29,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 LICI,2026-05-29,0.5,split,Yahoo
 SETCO,2026-06-02,0.5566037735849056,gap,rule: overnight jump beyond exchange limits
 ANANDRATHI,2026-06-03,0.5,split,Yahoo
@@ -117,51 +119,51 @@ TRENT,2026-06-04,0.6666666666666666,split,Yahoo
 E2E,2026-06-05,0.1,split,Yahoo
 CUB,2026-06-12,0.75,split,Yahoo
 BRIGADE,2026-06-17,0.75,split,Yahoo
-DBEIL,2026-06-19,0.1028463420057816,gap,rule: overnight jump beyond exchange limits
-KOTYARK,2026-06-24,0.0954164830321727,gap,rule: overnight jump beyond exchange limits
+DBEIL,2026-06-19,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
+KOTYARK,2026-06-24,0.0909090909090909,split,NSE: BONUS 10:1
 ZFCVINDIA,2026-06-24,0.1666666666666666,split,Yahoo
 KRISHANA,2026-07-03,0.2,split,Yahoo
 MBAPL,2026-07-03,0.2,split,Yahoo
 GOLDIAM,2026-07-10,0.75,split,Yahoo
-MWL,2026-07-10,0.0976367319378798,gap,rule: overnight jump beyond exchange limits
+MWL,2026-07-10,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 POCL,2026-07-21,0.4,split,Yahoo
 TRIVENI,2026-07-22,0.6149522799575822,gap,rule: overnight jump beyond exchange limits
-JLHL,2026-07-24,0.1993648777389647,gap,rule: overnight jump beyond exchange limits
-HARDWYN,2026-07-28,0.762026940346376,gap,rule: overnight jump beyond exchange limits
-NARMADA,2026-07-31,0.5523625310859354,gap,rule: overnight jump beyond exchange limits
+JLHL,2026-07-24,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
+HARDWYN,2026-07-28,0.7142857142857143,split,NSE: BONUS 2:5
+NARMADA,2026-07-31,0.5,split,NSE: FVSPLT FRM RS 10 TO RS 5
 TEMBO,2026-08-05,0.1,split,Yahoo
 GENESYS,2026-08-06,0.6542439914815942,gap,rule: overnight jump beyond exchange limits
 KIRLPNU,2026-08-18,0.5,split,Yahoo
 GOODLUCK,2026-08-21,0.3333333333333333,split,Yahoo
 TDPOWERSYS,2026-08-24,0.5,split,Yahoo
-CORDELIA,2026-08-25,0.0977385971636642,gap,rule: overnight jump beyond exchange limits
+CORDELIA,2026-08-25,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 DUCON,2026-08-25,0.7337662337662337,gap,rule: overnight jump beyond exchange limits
 INDIAGLYCO,2026-09-02,0.2023927318521183,gap,rule: overnight jump beyond exchange limits
-TCC,2026-09-04,0.2030197743748123,gap,rule: overnight jump beyond exchange limits
+TCC,2026-09-04,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 HEGAM,2026-09-07,0.3570202540336423,gap,rule: overnight jump beyond exchange limits
 PGIL,2026-09-11,0.5,split,Yahoo
-TAALTECH,2026-09-22,0.2035138067406292,gap,rule: overnight jump beyond exchange limits
-AASTHA,2026-09-28,0.5092134213421342,gap,rule: overnight jump beyond exchange limits
+TAALTECH,2026-09-22,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
+AASTHA,2026-09-28,0.5,split,NSE: BONUS 1:1
 BLSE,2026-10-06,0.5,split,Yahoo
 VERANDA,2026-10-06,0.1334837375446512,gap,rule: overnight jump beyond exchange limits
 BHAGYANGR,2026-10-08,0.0857991420085799,gap,rule: overnight jump beyond exchange limits
 BUILDPRO,2026-10-08,0.2,split,Yahoo
-MOLDTECH,2026-10-09,0.5048821147892356,gap,rule: overnight jump beyond exchange limits
-MOLDTKPAC,2026-10-09,0.5036804171139395,gap,rule: overnight jump beyond exchange limits
+MOLDTECH,2026-10-09,0.5,split,NSE: BONUS 1:1
+MOLDTKPAC,2026-10-09,0.5,split,NSE: BONUS 1:1
 CCAVENUE,2026-10-13,10.0,split,Yahoo
-BANSALWIRE,2026-10-16,0.2121356147021546,gap,rule: overnight jump beyond exchange limits
+BANSALWIRE,2026-10-16,0.2,split,NSE: FVSPLT FRM RS 5 TO RE 1
 JSWDULUX,2026-10-22,0.1,split,Yahoo
-AZADIND,2026-10-23,0.2018877175778377,gap,rule: overnight jump beyond exchange limits
+AZADIND,2026-10-23,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 CONCORDBIO,2026-11-04,0.5,split,Yahoo
-GNRL,2026-11-05,0.1035229841748304,gap,rule: overnight jump beyond exchange limits
+GNRL,2026-11-05,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
 KMEW,2026-11-06,0.2,split,Yahoo
-PASHUPATI,2026-11-13,0.3981359780140996,gap,rule: overnight jump beyond exchange limits
-BNAGROCHEM,2026-11-16,0.1045124800196729,gap,rule: overnight jump beyond exchange limits
-VGL,2026-11-27,0.4163984093921605,gap,rule: overnight jump beyond exchange limits
+PASHUPATI,2026-11-13,0.4,split,NSE: BONUS 3:2
+BNAGROCHEM,2026-11-16,0.1,split,NSE: FVSPLT FRM RS 10 TO RE 1
+VGL,2026-11-27,0.4,split,NSE: FV SPLT FRM RS 5 TO RS 2
 INTERARCH,2026-11-30,0.2,split,Yahoo
 TECHM,2026-11-30,0.5,split,Yahoo
-KAPSTON,2026-12-10,0.1995230524642289,gap,rule: overnight jump beyond exchange limits
-SPAL,2026-12-10,0.2011178861788617,gap,rule: overnight jump beyond exchange limits
+KAPSTON,2026-12-10,0.2,split,NSE: FVSPLT FRM RS 5 TO RE 1
+SPAL,2026-12-10,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 CHOICEIN,2026-12-18,0.5,split,Yahoo
-BOSCHLTD,2026-12-23,0.2,split,Yahoo
+BOSCHLTD,2026-12-23,0.05,split,NSE: BONUS 3:1 and FVSPLT FRM RS 10 TO RS 2
 SBCL,2026-12-24,0.3334477432641153,gap,rule: overnight jump beyond exchange limits

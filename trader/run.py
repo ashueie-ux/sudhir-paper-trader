@@ -25,6 +25,7 @@ from .signals import Signals, week_of
 ROOT = D.ROOT
 STATE, OUT = ROOT / "state", ROOT / "out"
 WINDOW_DAYS = 600  # calendar days of prices each run needs
+LIST_SESSIONS = 10  # how many of NSE's daily corporate-action lists each run reads again
 
 
 def read(path, default=None):
@@ -99,15 +100,30 @@ def fetch():
     value = np.median(np.nan_to_num(p.raw_close * p.raw_volume)[-126:], axis=0)
     names = {p.syms[j] for j in np.argsort(-value)[:800]} | set(held(cfg))
     errors = D.refresh_splits(sorted(names), p.dates[0].date())
+    # Yahoo misses some events, such as a bonus on the same day as a split, so NSE's own list has the last word
+    states = [load_state(q, cfg) for q in active(cfg)]
+    since = min(s["last_date"] or s["start"] for s in states)
+    booked = {tuple(k.split()) for s in states for k in s["applied"]}
+    actions = {}
+    for d in p.dates[-LIST_SESSIONS:].union(p.dates[p.dates > since]):
+        actions.update(D.nse_actions(d.date()))  # a later list can add a bonus to a split
+    notes = D.reconcile(p, actions, booked)
     p = D.load()
     mine = held(cfg)
-    known = set(zip(D.read_adjustments().symbol, D.read_adjustments().date.astype(str)))
+    known = {(r.symbol, str(r.date)): r.factor for r in D.read_adjustments().itertuples()}
     ask, auto = [], []
     for s, d, f in D.find_gaps(p):
-        if (s, d) in known:
+        if known.get((s, d)) == 1:  # checked and found to be a real move
             continue
-        (ask if s in mine and d > mine[s] else auto).append((s, d, f))
-    D.add_adjustments([(s, d, f, "gap", "jump beyond exchange limits, same rule as backtest") for s, d, f in auto])
+        if (s, d) in booked:
+            notes.append(f"CHECK: {s} {d}: the price still jumps by {f - 1:+.1%} after the adjustment already booked in a portfolio")
+        elif s in mine and d > mine[s] and (s, d) not in known:
+            ask.append((s, d, f))
+        else:  # a jump left over on a recorded date means that record was incomplete
+            auto.append((s, d, f * known.get((s, d), 1.0), "gap", "jump beyond exchange limits, same rule as backtest"))
+    D.replace_adjustments(auto)
+    write(OUT / "notes.json", [n for n in notes if "booked in a portfolio" in n])
+    print("\n".join(notes))
     print(f"Prices up to {p.dates[-1].date()} ({p.traded[-1].sum()} stocks). Sessions downloaded in this container: {len(new)}.")
     if errors:
         print(f"Split check failed for {len(errors)} stocks: {errors[:3]}")
@@ -133,7 +149,7 @@ def close():
     days = [str(d.date()) for d in p.dates]
     adj = D.read_adjustments()
     vet = checks.vetoes(read(STATE / "checks.json", {}))
-    alerts, traded_now, states = [], [], []
+    alerts, traded_now, states = read(OUT / "notes.json", []), [], []
     live = read(STATE / "live_opens.json", {})
     for q in active(cfg):
         s = load_state(q, cfg)

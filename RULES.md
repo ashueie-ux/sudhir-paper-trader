@@ -123,7 +123,7 @@ S0818-L1 is held to the same four checks before it could replace S0616-L1.
 | Daily prices for every NSE stock | NSE daily price file | Signals, fills, closing values |
 | Live and opening prices | Groww | Morning email, cross-check of NSE opening prices |
 | Company figures | Groww | Company checks |
-| Splits and bonuses | Yahoo Finance | Price adjustments |
+| Splits and bonuses | NSE corporate-action list, with Yahoo Finance as a second source | Price adjustments |
 | Nifty 500 | NSE, or Yahoo until NSE posts it | Sector strength, benchmark |
 
 Groww has no single file with every stock's prices, so it cannot feed the screen of about 2,600 stocks.

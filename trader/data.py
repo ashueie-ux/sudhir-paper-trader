@@ -3,7 +3,7 @@
 Raw prices are stored exactly as NSE published them, one small file per session.
 Adjustments live in data/adjustments.csv and are applied on load, never written back.
 """
-import csv, gzip, io, json, time, urllib.error, urllib.parse, urllib.request, zipfile
+import csv, gzip, io, json, re, time, urllib.error, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
@@ -170,6 +170,13 @@ def add_adjustments(rows):
     d.drop_duplicates(["symbol", "date"]).sort_values(["date", "symbol"]).to_csv(ADJ, index=False)
 
 
+def replace_adjustments(rows, drop=()):
+    """Like add_adjustments, but these rows win over what is recorded. `drop` lists extra (symbol, date) pairs to remove."""
+    gone, d = {x[:2] for x in rows} | set(drop), read_adjustments()
+    d[np.array([k not in gone for k in zip(d.symbol, d.date.astype(str))], bool)].to_csv(ADJ, index=False)
+    add_adjustments(rows)
+
+
 def refresh_splits(symbols, since):
     def one(s):
         try:
@@ -182,6 +189,74 @@ def refresh_splits(symbols, since):
     if rows:
         add_adjustments(rows)
     return [e for _, e in res if e]
+
+
+def purpose_factor(text):
+    """Price factor of a split or bonus from NSE's wording, or None. 'BONUS 1:1' gives 0.5."""
+    t, f = str(text).upper(), 1.0
+    m = re.search(r"BON\w*\s*-?\s*(\d+)\s*:\s*(\d+)", t)
+    if m:
+        f *= int(m[2]) / (int(m[1]) + int(m[2]))
+    m = re.search(r"(?:FV|SPL|SUB|CONS)[^:]*?R[SE]\.?\s?(\d+(?:\.\d+)?)[/\- ]*\s?TO\s?R[SE]\.?\s?(\d+(?:\.\d+)?)", t)
+    if m:
+        f *= float(m[2]) / float(m[1])
+    return None if f == 1.0 else f
+
+
+def nse_actions(day):
+    """Splits and bonuses in the list NSE published on `day`: {(symbol, ex-date): (factor, wording)}. It covers the coming days."""
+    raw = get(f"{NSE}/archives/equities/bhavcopy/pr/PR{day:%d%m%y}.zip")
+    if not raw:
+        return {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        name = next((n for n in z.namelist() if n.lower().startswith("bc")), None)
+        d = pd.read_csv(z.open(name), dtype=str, encoding="latin-1", keep_default_na=False) if name else pd.DataFrame()
+    d.columns = [c.strip().upper() for c in d.columns]
+    if not {"SYMBOL", "EX_DT", "PURPOSE"} <= set(d.columns):
+        raise DataError(f"NSE's corporate-action list for {day} has changed its layout")
+    found = {}
+    for sym, ex, why in zip(d.SYMBOL.str.strip(), d.EX_DT.str.strip(), d.PURPOSE.str.strip()):
+        f, when = purpose_factor(why), pd.to_datetime(ex, format="%d/%m/%Y" if "/" in ex else "%Y-%m-%d", errors="coerce")
+        if f and not pd.isna(when):
+            found.setdefault((sym, str(when.date())), {})[why] = f
+    # one line per event, so a split and a bonus on the same day multiply
+    return {k: (float(np.prod(list(e.values()))), " and ".join(sorted(e))) for k, e in found.items()}
+
+
+def reconcile(p, actions, applied=()):
+    """Correct recorded splits from NSE's list. Where the two differ, the factor closer to the actual opening jump is kept.
+
+    applied: (symbol, date) pairs already booked in a ledger. They are reported and never changed here.
+    """
+    ren, book = read_renames(), read_adjustments()
+    old = {(r.symbol, str(r.date)): r for r in book.itertuples()}
+    rows, notes, drop = [], [], []
+    for (sym, ex), (f, words) in sorted(actions.items()):
+        sym = renamed(sym, ex, ren)
+        j, t = p.col.get(sym), int(p.dates.searchsorted(pd.Timestamp(ex)))
+        if j is None or not 0 < t < len(p.dates) or not p.traded[t:, j].any() or not p.traded[:t, j].any():
+            continue
+        first = t + int(np.argmax(p.traded[t:, j]))
+        opened = str(p.dates[first].date())
+        r = old.get((sym, ex))
+        if r is None and opened != ex and getattr(old.get((sym, opened)), "kind", "") == "gap":
+            r = old[sym, opened]  # no trading on the ex-date, so the jump was recorded on the next session
+        if r is not None and str(r.date) == ex and abs(r.factor / f - 1) <= 0.001:
+            continue
+        jump = p.raw_open[first, j] / p.raw_close[np.flatnonzero(p.traded[:t, j])[-1], j]
+        far = lambda x: abs(np.log(jump / x))
+        if far(f) >= 0.3 or (r is not None and r.kind != "gap" and far(f) > far(r.factor)):
+            notes.append(f"CHECK: {sym} {ex}: NSE says {words} (factor {f:.4g}) but the price opened at {jump:.4g} of the last close")
+        elif r is not None and (sym, str(r.date)) in applied:
+            notes.append(f"CHECK: {sym} {ex}: NSE says {words} (factor {f:.4g}) but {r.factor:.4g} is already booked in a portfolio")
+        else:
+            rows.append((sym, ex, f, "split", f"NSE: {words}"))
+            if r is not None:
+                drop.append((sym, str(r.date)))
+            notes.append(f"From NSE: {sym} {ex} {words}, factor {f:.4g}" + ("" if r is None else f" replaces {r.factor:.4g} ({r.kind}, {r.source})"))
+    if rows:
+        replace_adjustments(rows, drop)
+    return notes
 
 
 # ---------------------------------------------------------------- panel

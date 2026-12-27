@@ -2,6 +2,8 @@
 
 1. `python3 -m trader.run fetch` (about 2 minutes in a fresh container, so allow 10)
    - If the newest price date is not today and today was a trading day, NSE is late. Carry on; tomorrow's run catches up.
+   - `From NSE:` lines are corrections that have been made. Nothing to do.
+   - `CHECK:` lines are differences that were left alone. One about a stock already booked in a portfolio also goes into the email.
 2. For each `DECIDE:` line, find out why the held stock jumped. Look for an exchange filing or two news reports.
    - Demerger or similar: `python3 -m trader.run mark-gap SYMBOL DATE demerger`
    - Real price move, or you cannot tell: `python3 -m trader.run mark-gap SYMBOL DATE real`
