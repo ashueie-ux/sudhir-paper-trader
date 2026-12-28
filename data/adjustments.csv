@@ -167,3 +167,4 @@ SPAL,2026-12-10,0.2,split,NSE: FVSPLT FRM RS 10 TO RS 2
 CHOICEIN,2026-12-18,0.5,split,Yahoo
 BOSCHLTD,2026-12-23,0.05,split,NSE: BONUS 3:1 and FVSPLT FRM RS 10 TO RS 2
 SBCL,2026-12-24,0.3334477432641153,gap,rule: overnight jump beyond exchange limits
+MITTAL,2026-12-28,10.573033707865168,gap,"jump beyond exchange limits, same rule as backtest"
