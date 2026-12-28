@@ -157,6 +157,20 @@ def yahoo_splits(symbol, since):
     return out
 
 
+def yahoo_quote(symbol, day):
+    """Today's opening, latest and previous closing price, or None if Yahoo has nothing dated `day`."""
+    raw = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}.NS?range=1d&interval=1d", tries=2)
+    r = (json.loads(raw)["chart"]["result"] or [None])[0] if raw else None
+    if not r or not r.get("timestamp"):
+        return None
+    if str(pd.Timestamp(r["timestamp"][-1], unit="s", tz="UTC").tz_convert("Asia/Kolkata").date()) != day:
+        return None
+    m, opened = r["meta"], r["indicators"]["quote"][0]["open"][-1]
+    if not opened:
+        return None
+    return {"open": round(opened, 2), "ltp": m["regularMarketPrice"], "prev_close": m["chartPreviousClose"], "source": "Yahoo"}
+
+
 def read_adjustments():
     if not ADJ.exists():
         return pd.DataFrame(columns=["symbol", "date", "factor", "kind", "source"])

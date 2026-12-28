@@ -10,7 +10,7 @@ A cloud paper-trading test of three momentum strategies on Indian stocks. **No r
 
 | When (IST) | Job |
 |---|---|
-| Weekdays, just after the open | [Morning](agents/morning.md): opening prices from Groww for the day's paper orders |
+| Weekdays, just after the open | [Morning](agents/morning.md): opening prices from Groww, or NSE if Groww is not signed in, for the day's paper orders |
 | Weekdays, after the close | [Evening](agents/evening.md): books paper trades, checks stops, plans the next orders |
 | Saturday | [Weekly report](agents/weekly.md) |
 | Monthly | [Improvement review](agents/improver.md) |

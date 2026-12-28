@@ -100,7 +100,7 @@ The figures come from Groww and are refreshed after 100 days. A stock is rejecte
 - Its return on equity is below 8%.
 - Its debt is more than twice its equity. Financial companies are exempt.
 
-A missing figure does not reject a stock. The checks never add one. These limits are judgement calls and have not been backtested, which is why they run in their own portfolio. Every rejection is logged. Governance problems, such as an auditor resigning or pledged shares, are not checked.
+A missing figure does not reject a stock. If Groww is not signed in, the check is tried again on the evening the trade is booked. The checks never add one. These limits are judgement calls and have not been backtested, which is why they run in their own portfolio. Every rejection is logged. Governance problems, such as an auditor resigning or pledged shares, are not checked.
 
 ## 8. How the system improves
 
@@ -121,7 +121,7 @@ S0818-L1 is held to the same four checks before it could replace S0616-L1.
 | Data | Source | Used for |
 |---|---|---|
 | Daily prices for every NSE stock | NSE daily price file | Signals, fills, closing values |
-| Live and opening prices | Groww | Morning email, cross-check of NSE opening prices |
+| Live and opening prices | Groww. If it is not signed in, the NSE connector, then Yahoo | Morning email, cross-check of NSE opening prices |
 | Company figures | Groww | Company checks |
 | Splits and bonuses | NSE corporate-action list, with Yahoo Finance as a second source | Price adjustments |
 | Nifty 500 | NSE, or Yahoo until NSE posts it | Sector strength, benchmark |

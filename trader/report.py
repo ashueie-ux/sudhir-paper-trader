@@ -207,8 +207,12 @@ def morning_email(plan, px, bad):
             v = px.get(r["symbol"])
             ok = v and r["symbol"] not in bad
             rows.append([side, r["symbol"], r["close"], v["open"] if ok else "not available", pct(v["open"] / v["prev_close"] - 1) if ok else "", v.get("ltp", "") if ok else "", ", ".join(ids)])
-    parts = [h("Today's paper orders at Groww's opening prices"), table(["", "Stock", "Planned at", "Opened", "Gap", "Now", "Portfolios"], rows),
+    used = sorted({v["source"] for v in px.values()})
+    parts = [h("Today's paper orders at the opening price" + (f" ({' and '.join(used)})" if used else "")), table(["", "Stock", "Planned at", "Opened", "Gap", "Now", "Portfolios"], rows),
              "<p>Tonight's run books the trades at the official opening price.</p>"]
+    if used != ["Groww"]:
+        parts.append("<p>Groww was not available for every stock, so another source was tried. If its sign-in has expired, "
+                     '<a href="https://claude.ai/customize/connectors">reconnect Groww</a>.</p>')
     if bad:
         parts.append(f"<p>Price looked wrong and was ignored: {escape(', '.join(bad))}</p>")
     save_email(f"Paper trading {plan['for']}: {len(rows)} orders at the open", parts)

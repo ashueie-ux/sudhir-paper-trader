@@ -11,5 +11,6 @@
    - Make sure each result is the right company. Groww often returns similar names too.
    - Save `out/checks.json` as `{"SYMBOL": {"eps": 0, "pe": 0, "roe": 0, "debt_to_equity": 0}}` using `epsTtm`, `peRatio`, `roe` (as a percent number) and `debtToEquity`. Use `null` for anything missing.
    - `python3 -m trader.run record-checks out/checks.json`
+   - If Groww is missing or asks for sign-in, skip this step and carry on. It is not a failure. `close` puts a reminder in the email, and the next evening run asks for the same checks again before it books the trades.
 4. `python3 -m trader.run close`
 5. Commit and push. Then send the email if one is ready.

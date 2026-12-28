@@ -4,7 +4,7 @@
   python -m trader.run record-checks F  save Groww company figures from JSON file F
   python -m trader.run mark-gap S D K   record a price jump in a held stock as "demerger" or "real"
   python -m trader.run close            process every new session, then write the dashboard and the email
-  python -m trader.run live F           compare today's Groww prices in JSON file F with the plan; write the morning email
+  python -m trader.run live F           compare today's prices in JSON file F (Groww or NSE) with the plan; write the morning email
   python -m trader.run weekly           write the weekly email
   python -m trader.run records          rebuild the database, the Excel report and the dashboard from the ledger
   python -m trader.run review           print paper results and promotion checks
@@ -132,7 +132,9 @@ def fetch():
     if any(x["params"]["veto"] for x in active(cfg)):
         sig = Signals(D.load())
         floor = min(x["params"]["near_high"] for x in active(cfg) if x["params"]["veto"])
-        up = [c for c in sig.upcoming(week_of(next_session(p.dates[-1].date()))) if c["high_ratio"] >= floor]
+        due = [c for t in np.flatnonzero(p.dates > since) for c in sig.entries(t)]  # orders `close` is about to book, in case their check was missed
+        up = [c for c in due + sig.upcoming(week_of(next_session(p.dates[-1].date()))) if c["high_ratio"] >= floor]
+        up = list({c["symbol"]: c for c in up}.values())
         todo = checks.needed(up, read(STATE / "checks.json", {}), str(now))
         if todo:
             nm = D.pd.read_csv(D.STOCKS, keep_default_na=False).set_index("symbol").name
@@ -200,12 +202,15 @@ def close():
     for sym, px in live.get("open", {}).items() if live.get("date") == last else []:
         j = p.col.get(sym)
         if j is not None and p.traded[-1, j] and abs(px / p.raw_open[-1, j] - 1) > 0.005:
-            alerts.append(f"{sym}: Groww opening price {px} differs from NSE's {p.raw_open[-1, j]}")
+            alerts.append(f"{sym}: {live.get('source', {}).get(sym, 'Groww')} opening price {px} differs from NSE's {p.raw_open[-1, j]}")
     nxt = next_session(last)
     up = sig.upcoming(week_of(nxt))
     plans = {q["id"]: engine.plan(s, nxt, [c for c in up if c["high_ratio"] >= q["params"]["near_high"]], cfg["limits"], vet, ctl["halt_buys"], ctl["halt_all"])
              for q, s, _ in states}
     write(STATE / "plan.json", {"as_of": last, "for": nxt, "portfolios": plans})
+    unchecked = sorted({b["symbol"] for q, *_ in states if q["params"]["veto"] for b in plans[q["id"]]["buy"]} - set(read(STATE / "checks.json", {})))
+    if unchecked:
+        alerts.append(f"Company checks are missing for {', '.join(unchecked)}. Sign in to Groww again before the evening run on {nxt}, or S0616-V1 books them unchecked.")
     if ctl["halt_buys"] or ctl["halt_all"]:
         alerts.append("Safety switch is on: " + (ctl["note"] or "set by hand"))
     floor = min(q["params"]["near_high"] for q, *_ in states)
@@ -239,14 +244,36 @@ def rebuild():
 
 # ---------------------------------------------------------------- the rest
 
+def live_prices(px, wanted, day):
+    """Prices for the planned stocks. NSE connector prices must carry today's date. Yahoo fills anything still missing."""
+    out = {}
+    for s in sorted(wanted):
+        v = {"source": "Groww", **px.get(s, {})}
+        if v["source"] not in ("Groww", "NSE"):
+            raise SystemExit(f"{s}: source must be Groww or NSE")
+        if v.get("open") and (v["source"] == "Groww" or str(v.get("time", ""))[:10] == day):
+            out[s] = v
+            continue
+        try:
+            v = D.yahoo_quote(s, day)
+        except (D.DataError, KeyError, ValueError) as e:
+            print(f"{s}: no price from Yahoo either ({e})")
+            v = None
+        if v:
+            out[s] = v
+    return out
+
+
 def live(path):
-    px = json.loads(Path(path).read_text())
     plan = read(STATE / "plan.json")
     if plan["for"] != str(today()):
         print(f"The saved plan is for {plan['for']}, not today. No email.")
         return
+    wanted = {o["symbol"] for v in plan["portfolios"].values() for o in v["sell"] + v["buy"]}
+    px = live_prices(read(Path(path), {}), wanted, plan["for"])
     bad = [s for s, v in px.items() if not v.get("open") or not v.get("prev_close") or abs(v["open"] / v["prev_close"] - 1) > 0.21]
-    write(STATE / "live_opens.json", {"date": plan["for"], "open": {s: v["open"] for s, v in px.items() if s not in bad}})
+    write(STATE / "live_opens.json", {"date": plan["for"], "open": {s: v["open"] for s, v in px.items() if s not in bad},
+                                         "source": {s: v["source"] for s, v in px.items() if s not in bad}})
     report.morning_email(plan, px, bad)
 
 
