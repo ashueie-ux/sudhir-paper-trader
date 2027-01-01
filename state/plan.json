@@ -1,20 +1,86 @@
 {
- "as_of": "2026-12-31",
- "for": "2027-01-01",
+ "as_of": "2027-01-01",
+ "for": "2027-01-04",
  "portfolios": {
   "S0616-L1": {
    "sell": [],
-   "buy": [],
+   "buy": [
+    {
+     "symbol": "PPLPHARMA",
+     "qty": 71,
+     "close": 277.05,
+     "value": 19710,
+     "sector": "Healthcare"
+    },
+    {
+     "symbol": "RKFORGE",
+     "qty": 20,
+     "close": 939.15,
+     "value": 18821,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "URBANCO",
+     "qty": 76,
+     "close": 212.62,
+     "value": 16191,
+     "sector": "Consumer Services"
+    }
+   ],
    "paused": false
   },
   "S0818-L1": {
    "sell": [],
-   "buy": [],
+   "buy": [
+    {
+     "symbol": "PPLPHARMA",
+     "qty": 90,
+     "close": 277.05,
+     "value": 24984,
+     "sector": "Healthcare"
+    },
+    {
+     "symbol": "RKFORGE",
+     "qty": 26,
+     "close": 939.15,
+     "value": 24467,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "URBANCO",
+     "qty": 117,
+     "close": 212.62,
+     "value": 24926,
+     "sector": "Consumer Services"
+    }
+   ],
    "paused": false
   },
   "S0000-L1": {
    "sell": [],
-   "buy": [],
+   "buy": [
+    {
+     "symbol": "PPLPHARMA",
+     "qty": 90,
+     "close": 277.05,
+     "value": 24984,
+     "sector": "Healthcare"
+    },
+    {
+     "symbol": "RKFORGE",
+     "qty": 26,
+     "close": 939.15,
+     "value": 24467,
+     "sector": "Automobile and Auto Components"
+    },
+    {
+     "symbol": "URBANCO",
+     "qty": 117,
+     "close": 212.62,
+     "value": 24926,
+     "sector": "Consumer Services"
+    }
+   ],
    "paused": false
   },
   "S0616-V1": {

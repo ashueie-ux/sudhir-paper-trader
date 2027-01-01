@@ -11,6 +11,10 @@
    "return on equity below 8%"
   ]
  },
+ "FORCEMOT": {
+  "date": "2027-01-01",
+  "rejected": []
+ },
  "FORTIS": {
   "date": "2026-12-27",
   "rejected": []
@@ -23,6 +27,19 @@
   "date": "2026-12-27",
   "rejected": []
  },
+ "PPLPHARMA": {
+  "date": "2027-01-01",
+  "rejected": [
+   "loss-making over the last 12 months",
+   "return on equity below 8%"
+  ]
+ },
+ "RKFORGE": {
+  "date": "2027-01-01",
+  "rejected": [
+   "return on equity below 8%"
+  ]
+ },
  "SANSERA": {
   "date": "2026-12-27",
   "rejected": []
@@ -30,5 +47,12 @@
  "UNOMINDA": {
   "date": "2026-12-27",
   "rejected": []
+ },
+ "URBANCO": {
+  "date": "2027-01-01",
+  "rejected": [
+   "loss-making over the last 12 months",
+   "return on equity below 8%"
+  ]
  }
 }
