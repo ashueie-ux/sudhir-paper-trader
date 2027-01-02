@@ -8,5 +8,10 @@
   "state": "done",
   "started": "2027-01-01T12:50:04Z",
   "finished": "2027-01-01T12:53:20Z"
+ },
+ "weekly": {
+  "state": "working",
+  "started": "2027-01-02T04:37:53Z",
+  "finished": null
  }
 }
